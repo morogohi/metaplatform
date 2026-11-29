@@ -16,6 +16,36 @@ const TOPICS = {
 };
 
 const LIMITS = { name: 50, email: 254, message: 5000 };
+
+// 전송 횟수 제한: 같은 IP에서 RATE_WINDOW_MS 동안 RATE_MAX건까지 받습니다.
+// 메모리 기반이라 함수 인스턴스마다 따로 세며, 콜드 스타트 때 초기화됩니다.
+// 대량 스팸까지 막아야 하면 Vercel KV(Upstash) 같은 공유 저장소로 옮기세요.
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+const hits = new Map();
+
+function clientIp(req) {
+  const headers = req.headers || {};
+  const forwarded = headers["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded) return forwarded.split(",")[0].trim();
+  return headers["x-real-ip"] || (req.socket && req.socket.remoteAddress) || "unknown";
+}
+
+function isRateLimited(ip, now) {
+  if (hits.size > 5000) {
+    for (const [key, list] of hits) {
+      if (!list.length || now - list[list.length - 1] > RATE_WINDOW_MS) hits.delete(key);
+    }
+  }
+  const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  return false;
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function escapeHtml(value) {
@@ -61,12 +91,17 @@ function validate(input) {
   return { value: { name: name.replace(/[\r\n]+/g, " "), email, topic, message } };
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "허용되지 않는 요청입니다." });
+  }
+
+  if (isRateLimited(clientIp(req), Date.now())) {
+    res.setHeader("Retry-After", String(Math.ceil(RATE_WINDOW_MS / 1000)));
+    return res.status(429).json({ ok: false, error: "문의가 너무 자주 접수되었습니다. 잠시 뒤 다시 시도해 주세요." });
   }
 
   const input = parseBody(req);
@@ -138,4 +173,9 @@ module.exports = async function handler(req, res) {
     console.error("[contact] send failed", err);
     return res.status(502).json({ ok: false, error: "문의를 보내지 못했습니다." });
   }
-};
+}
+
+module.exports = handler;
+// 테스트용
+module.exports._resetRateLimit = () => hits.clear();
+module.exports._limits = { RATE_WINDOW_MS, RATE_MAX };
