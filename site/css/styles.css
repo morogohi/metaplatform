@@ -496,6 +496,9 @@ textarea { min-height: 140px; resize: vertical; }
   color: var(--sky);
 }
 .form-hint { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.form-hint a { color: inherit; text-decoration: underline; }
+.form-status.is-error { color: #e5484d; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .fact-en {
   display: inline-block;

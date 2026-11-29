@@ -328,7 +328,7 @@
         </div>
         <div class="contact-grid">
           <div class="contact-meta reveal">
-            <p>아래 폼을 작성하시면 메일 앱이 열려 문의 내용이 담당 메일로 전달됩니다.</p>
+            <p>아래 폼을 작성해 보내 주시면 담당자가 확인한 뒤 회신 이메일로 연락드립니다.</p>
             <ul class="contact-list">
               <li>
                 <span>이메일</span>
@@ -340,14 +340,18 @@
               </li>
             </ul>
           </div>
-          <form id="contactForm" class="reveal" action="mailto:hello@metaplatform.dev" method="post" enctype="text/plain" novalidate>
+          <form id="contactForm" class="reveal" action="/api/contact" method="post" novalidate>
+            <div class="hp-field" aria-hidden="true">
+              <label for="website">웹사이트</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
             <div class="field">
               <label for="name">이름</label>
-              <input id="name" name="name" type="text" autocomplete="name" required placeholder="홍길동" />
+              <input id="name" name="name" type="text" autocomplete="name" required maxlength="50" placeholder="홍길동" />
             </div>
             <div class="field">
               <label for="email">회신 이메일</label>
-              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+              <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" />
             </div>
             <div class="field">
               <label for="topic">문의 유형</label>
@@ -360,10 +364,10 @@
             </div>
             <div class="field">
               <label for="message">메시지</label>
-              <textarea id="message" name="message" required placeholder="프로젝트 개요, 일정, 희망 범위 등을 적어 주세요."></textarea>
+              <textarea id="message" name="message" required maxlength="5000" placeholder="프로젝트 개요, 일정, 희망 범위 등을 적어 주세요."></textarea>
             </div>
-            <p class="form-hint">‘문의 메일 작성’을 누르면 사용 중인 메일 앱이 열리며, 내용이 hello@metaplatform.dev 으로 전달되도록 채워집니다.</p>
-            <button class="btn btn-primary" type="submit">문의 메일 작성</button>
+            <p class="form-hint">보내 주신 내용은 문의 확인과 회신에만 쓰이며, <a href="./privacy">개인정보처리방침</a>에 따라 처리됩니다.</p>
+            <button class="btn btn-primary" type="submit" id="formSubmit">문의 보내기</button>
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
         </div>

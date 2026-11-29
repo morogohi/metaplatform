@@ -29,18 +29,38 @@
   }
 
   if (form && status) {
-    form.addEventListener("submit", (event) => {
+    const MAIL = "hello@metaplatform.dev";
+    const submitBtn = document.getElementById("formSubmit");
+    const setStatus = (text, isError) => {
+      status.textContent = text;
+      status.classList.toggle("is-error", Boolean(isError));
+    };
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const MAIL = "hello@metaplatform.dev";
-      const data = new FormData(form);
-      const topicEl = form.querySelector("#topic");
-      const topic = topicEl ? topicEl.options[topicEl.selectedIndex].text : "";
-      const subject = "[홈페이지 문의] " + topic + " - " + (data.get("name") || "");
-      const body = "이름: " + (data.get("name") || "") + "\n회신 이메일: " + (data.get("email") || "") + "\n문의 유형: " + topic + "\n\n" + (data.get("message") || "");
-      window.location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      status.textContent = "메일 앱이 열립니다. 열리지 않으면 " + MAIL + " 로 직접 보내 주세요.";
-      form.reset();
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("문의를 보내는 중입니다…", false);
+
+      try {
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "문의를 보내지 못했습니다.");
+        }
+        form.reset();
+        setStatus("문의가 접수되었습니다. 확인 후 회신 이메일로 연락드리겠습니다.", false);
+      } catch (err) {
+        setStatus((err && err.message ? err.message : "문의를 보내지 못했습니다.") + " 잠시 뒤 다시 시도하시거나 " + MAIL + " 로 직접 보내 주세요.", true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 })();
