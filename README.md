@@ -48,6 +48,11 @@ npx --yes serve site
 npm test
 ```
 
+자동 테스트(GitHub Actions):
+
+- `test`: PR과 main 푸시마다 `npm test`를 실행합니다.
+- `smoke`: Vercel이 배포를 마치면 배포된 주소에서 문의 API를 점검합니다(`scripts/smoke-contact.mjs`). 함수 배포 여부(GET 405), 입력 검증(잘못된 이메일 POST 400), 폼 연결을 확인하며 실제 메일은 보내지 않습니다. Actions 탭에서 주소를 넣어 수동 실행할 수도 있습니다. 프리뷰 배포에 Vercel 배포 보호가 켜져 있으면 저장소 시크릿 `VERCEL_AUTOMATION_BYPASS_SECRET`을 넣어야 점검하고, 없으면 건너뜁니다.
+
 테스트용 페이지는 `sandbox/` 아래에 만들고, **공식 프로젝트와는 다른** Vercel 프로젝트로 배포하세요. 자세한 내용은 `sandbox/README.md`를 참고하세요.
 
 ## 문의

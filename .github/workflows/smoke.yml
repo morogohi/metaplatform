@@ -1,0 +1,31 @@
+name: smoke
+
+# Vercel이 배포를 마치면(GitHub 연동 시 deployment_status 이벤트) 배포된 주소에서
+# 문의 API를 점검합니다. 실제 메일은 보내지 않습니다. 수동 실행도 가능합니다.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 점검할 사이트 주소
+        default: https://metaplatform.dev
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  contact-api:
+    name: 배포된 문의 API 점검
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 점검 실행
+        env:
+          SITE_URL: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/smoke-contact.mjs "$SITE_URL"
