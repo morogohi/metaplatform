@@ -26,6 +26,8 @@ npx --yes serve site
 
 테스트용 페이지는 `sandbox/` 아래에 만들고, **공식 프로젝트와는 다른** Vercel 프로젝트로 배포하세요. 자세한 내용은 `sandbox/README.md`를 참고하세요.
 
+`main`에 `site/` 변경이 반영되면 GitHub Actions(`.github/workflows/pages.yml`)가 같은 내용을 GitHub Pages 테스트 사이트(https://morogohi.github.io/metaplatform/)에도 게시합니다. 테스트 사이트는 검색엔진에 노출되지 않도록 noindex로 게시되며, 공식 사이트는 계속 Vercel(metaplatform.dev)입니다.
+
 ## 문의
 
 문의 메일: [hello@metaplatform.dev](mailto:hello@metaplatform.dev)
