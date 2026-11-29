@@ -393,7 +393,6 @@ section { padding: 100px 0; position: relative; }
 }
 
 /* Portfolio */
-.portfolio-note { margin-bottom: 22px; }
 .works {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -430,6 +429,18 @@ section { padding: 100px 0; position: relative; }
     radial-gradient(circle at 80% 80%, rgba(34,225,255,.25), transparent 50%),
     #0B1330;
 }
+.work:nth-child(4) .work-visual {
+  background:
+    radial-gradient(circle at 25% 70%, rgba(124,92,255,.35), transparent 45%),
+    radial-gradient(circle at 75% 25%, rgba(59,130,246,.32), transparent 50%),
+    #0B1330;
+}
+.work:nth-child(5) .work-visual {
+  background:
+    radial-gradient(circle at 60% 60%, rgba(34,225,255,.32), transparent 45%),
+    radial-gradient(circle at 20% 20%, rgba(124,92,255,.30), transparent 50%),
+    #0B1330;
+}
 .badge {
   position: absolute; top: 14px; left: 14px;
   background: rgba(5,8,22,0.8);
@@ -441,6 +452,10 @@ section { padding: 100px 0; position: relative; }
   text-transform: uppercase;
 }
 .work-body { padding: 18px 18px 20px; }
+.work-body .work-tag {
+  margin: 0 0 6px; color: var(--cyan);
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+}
 .work-body h3 { font-size: 1.08rem; margin-bottom: 8px; }
 .work-body p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 
