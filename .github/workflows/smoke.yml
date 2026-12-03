@@ -1,8 +1,11 @@
 name: smoke
 
-# Vercel이 배포를 마치면(GitHub 연동 시 deployment_status 이벤트) 배포된 주소에서
-# 문의 API를 점검합니다. 실제 메일은 보내지 않습니다. 수동 실행도 가능합니다.
+# Vercel이 배포를 마치면 배포된 주소에서 문의 API를 점검합니다. 실제 메일은 보내지 않습니다.
+# - status: Vercel이 커밋에 남기는 "Vercel" 상태가 success가 되면, main 커밋이면 운영 사이트를 점검
+# - deployment_status: Vercel이 GitHub Deployments를 쓰는 경우 해당 배포 주소를 점검
+# 수동 실행도 가능합니다.
 on:
+  status:
   deployment_status:
   workflow_dispatch:
     inputs:
@@ -17,7 +20,10 @@ permissions:
 jobs:
   contact-api:
     name: 배포된 문의 API 점검
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'github-pages') ||
+      (github.event_name == 'status' && github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +32,6 @@ jobs:
           node-version: 22
       - name: 점검 실행
         env:
-          SITE_URL: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          SITE_URL: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || 'https://metaplatform.dev' }}
           VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: node scripts/smoke-contact.mjs "$SITE_URL"
